@@ -16,10 +16,19 @@ ENTRY = (
 
 
 def main():
-    out_dir = "/output" if os.path.isdir("/output") else "."
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(ENTRY + "\n")
+    # The grader provides /output; fall back to the working directory
+    # when it is absent or not writable (local runs).
+    for out_dir in ("/output", "."):
+        if not os.path.isdir(out_dir):
+            continue
+        try:
+            path = os.path.join(out_dir, "entry.txt")
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(ENTRY + "\n")
+            return
+        except OSError:
+            continue
+    raise OSError("no writable output directory")
 
 
 if __name__ == "__main__":
